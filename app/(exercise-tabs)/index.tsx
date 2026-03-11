@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Button, Alert, Linking } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
+import React, { useEffect, useState } from 'react';
+import { Alert, Button, Linking, StyleSheet, Text, View } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
 
 // Type definition for our parking spot
 type Coordinate = {
@@ -17,8 +17,24 @@ export default function Parking() {
   useEffect(() => {
     (async () => {
       // TODO 1: Request Foreground Location permissions here.
+      let { status } = await Location.requestForegroundPermissionsAsync();
+
       // If granted, set `hasPermission` to true. If not, set it to false.
       // If not granted, allow user to go to setting to turn on tracking
+
+      if (status != 'granted'){
+        setHasPermission(false);
+         Alert.alert(
+                  "Permission Denied",
+                  "Please allow location access in settings.",
+                  [ {text: 'Cancel', style: 'cancel'},
+                    {text: 'Go to Settings', onPress: () => Linking.openSettings()}
+                  ]
+                );
+        
+      } else {
+        setHasPermission(true);
+      }
       
     })();
   }, []);
@@ -27,8 +43,13 @@ export default function Parking() {
     try {
       // TODO 2: Use Location.getCurrentPositionAsync() to get a snapshot of the user's location.
       // Make sure to use the 'High' accuracy setting!
+      let location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High
+      });
+      
 
       // TODO 3: Save the latitude and longitude from that snapshot into the `parkingSpot` state.
+      setParkingSpot(location.coords);
       
       Alert.alert("Success", "Parking spot saved!");
     } catch (error) {
@@ -51,6 +72,7 @@ export default function Parking() {
       {/* TODO 4: Add the prop to MapView that shows the user's pulsing blue dot */}
       <MapView 
         style={styles.map} 
+        showsUserLocation={true}
         initialRegion={{
           latitude: 32.7840, 
           longitude: -79.9360, 
@@ -59,7 +81,15 @@ export default function Parking() {
         }}
       >
         {/* TODO 5: Write a conditional statement here. 
-            If `parkingSpot` has data, render a <Marker> component at those coordinates. */}
+            If `parkingSpot` has data, render a <Marker> component at those coordinates.*/}
+            {parkingSpot && (
+                <Marker
+                coordinate={parkingSpot}
+                title="Your Parking Spot"
+                description="You parked here!"
+              />
+            )}
+
         
       </MapView>
 

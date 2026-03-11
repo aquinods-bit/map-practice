@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, Button, Linking } from 'react-native';
-import MapView, { Marker, Circle } from 'react-native-maps';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Button, Linking, StyleSheet, Text, View } from 'react-native';
+import MapView, { Circle, Marker } from 'react-native-maps';
 
 // ==========================================
 // 1. CONSTANTS & CONFIGURATION
@@ -64,12 +64,28 @@ export default function App() {
       }
       if (locStatus.status !== 'granted') {
         setErrorMsg('Foreground location permission is required.');
+         Alert.alert(
+                      "Permission Denied",
+                      "Please allow location access in settings.",
+                      [ 
+                        {text: 'Cancel', style: 'cancel'},
+                        {text: 'Open Settings', onPress: () => Linking.openSettings()}
+                      ]
+                        );
         return;
       }
 
       const notifStatus = await Notifications.requestPermissionsAsync();
       if (notifStatus.status !== 'granted') {
         setErrorMsg('Notification permissions are required.');
+        Alert.alert(
+          "Notifications Permission Denied",
+          "Please allow notifications",
+          [ 
+            {text: 'Cancel', style: 'cancel'},
+            {text: 'Open Settings', onPress: () => Linking.openSettings()}
+          ]
+            );
         return;
       }
 

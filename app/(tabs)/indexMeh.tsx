@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, Alert, Linking } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
+import { useFocusEffect } from 'expo-router';
+import React, { useState } from 'react';
+import { ActivityIndicator, Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import MapView from 'react-native-maps';
 
 export default function Index() {
   // 1. Define strictly typed state variables
@@ -9,7 +10,8 @@ export default function Index() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // 2. Use an effect to prompt the user as soon as the component mounts
-  useEffect(() => {
+  // Replace useEffect with useFocusEffect
+  useFocusEffect(() => {
     (async () => {
       // Step A: Ask for foreground permission
       let { status } = await Location.requestForegroundPermissionsAsync();

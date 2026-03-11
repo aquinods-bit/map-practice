@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-import MapView, { Marker, Circle } from 'react-native-maps';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import MapView, { Circle, Marker } from 'react-native-maps';
 
 // Target Coordinates (e.g., A Local Coffee Shop)
 const TARGET_LAT = 32.7900; // Patriots Point area
@@ -21,6 +21,16 @@ const getDistanceInMeters = (lat1: number, lon1: number, lat2: number, lon2: num
 };
 
 // TODO 1: Configure the Notification Handler so banners show up when the app is open!
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
 
 
 export default function App() {
@@ -29,13 +39,14 @@ export default function App() {
   
   // TODO 2: Create a useRef boolean called 'hasEnteredZone' and set it to false. 
   // We use this to prevent notification spam!
+  const hasEnteredZone = useRef(false);
 
   useEffect(() => {
     let subscription: Location.LocationSubscription | null = null;
 
     (async () => {
       // TODO 3: Request Foreground Location AND Notification permissions here.
-
+      
       // TODO 4: Start watching the user's position using Location.watchPositionAsync.
       // - Update the `location` state with the new data.
       // - Calculate the distance to the TARGET using getDistanceInMeters. Update the `distance` state.
