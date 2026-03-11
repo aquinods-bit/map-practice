@@ -1,8 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, Button, Linking } from 'react-native';
-import MapView, { Marker, Circle } from 'react-native-maps';
-import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
+import * as Location from "expo-location";
+import * as Notifications from "expo-notifications";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Button,
+  Linking,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import MapView, { Circle, Marker } from "react-native-maps";
 
 // ==========================================
 // 1. CONSTANTS & CONFIGURATION
@@ -22,31 +30,40 @@ Notifications.setNotificationHandler({
   }),
 });
 
-
 // ==========================================
 // 2. MATH HELPER: HAVERSINE FORMULA
 // ==========================================
 // Calculates the distance in meters between two GPS coordinates
-const getDistanceInMeters = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+const getDistanceInMeters = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+) => {
   const R = 6371e3; // Earth's radius in meters
   const toRadians = (deg: number) => deg * (Math.PI / 180);
-  
+
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
-  
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) *
+      Math.cos(toRadians(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; 
+  return R * c;
 };
 
 // ==========================================
 // 3. MAIN COMPONENT
 // ==========================================
 export default function App() {
-  const [location, setLocation] = useState<Location.LocationObject | null>(null);
+  const [location, setLocation] = useState<Location.LocationObject | null>(
+    null,
+  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // We use a ref instead of state to track if they've entered the zone.
@@ -59,17 +76,29 @@ export default function App() {
     (async () => {
       // 1. Request Permissions (Foreground Only!)
       const locStatus = await Location.requestForegroundPermissionsAsync();
-      if (locStatus.status === 'granted') {
-        setErrorMsg(null)
+      if (locStatus.status === "granted") {
+        setErrorMsg(null);
       }
-      if (locStatus.status !== 'granted') {
-        setErrorMsg('Foreground location permission is required.');
+      if (locStatus.status !== "granted") {
+        setErrorMsg("Foreground location permission is required.");
+        Alert.alert("Location Permission Denied", "Please allow tracking", [
+          { text: "Cancel", style: "cancel" },
+          { text: "Open Settings", onPress: () => Linking.openSettings() },
+        ]);
         return;
       }
 
       const notifStatus = await Notifications.requestPermissionsAsync();
-      if (notifStatus.status !== 'granted') {
-        setErrorMsg('Notification permissions are required.');
+      if (notifStatus.status !== "granted") {
+        setErrorMsg("Notification permissions are required.");
+        Alert.alert(
+          "Notifications Permission Denied",
+          "Please allow notifications",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Open Settings", onPress: () => Linking.openSettings() },
+          ],
+        );
         return;
       }
 
@@ -88,7 +117,7 @@ export default function App() {
             newLocation.coords.latitude,
             newLocation.coords.longitude,
             TD_ARENA_LAT,
-            TD_ARENA_LNG
+            TD_ARENA_LNG,
           );
 
           // 3. The Geofence Logic
@@ -96,12 +125,13 @@ export default function App() {
             // If they are inside the circle AND haven't been notified yet
             if (!hasEnteredZone.current) {
               console.log("Crossed into the zone! Triggering notification...");
-              
+
               Notifications.scheduleNotificationAsync({
                 content: {
                   title: "🏀 Welcome to TD Arena!",
                   body: "Go Cougars! Tap here for your digital tickets.",
                   sound: true,
+                  data: { customData: "Tickets! Tickets Sir! Tickets!" },
                 },
                 trigger: null, // Fire immediately
               });
@@ -116,7 +146,7 @@ export default function App() {
               hasEnteredZone.current = false;
             }
           }
-        }
+        },
       );
     })();
 
@@ -134,7 +164,7 @@ export default function App() {
   if (errorMsg) {
     return (
       <View style={styles.centeredContainer}>
-        <Text style={{ color: 'red', marginBottom: 20 }}>{errorMsg}</Text>
+        <Text style={{ color: "red", marginBottom: 20 }}>{errorMsg}</Text>
         <Button title="Open Settings" onPress={() => Linking.openSettings()} />
       </View>
     );
@@ -159,11 +189,11 @@ export default function App() {
           latitudeDelta: 0.03,
           longitudeDelta: 0.03,
         }}
-        showsUserLocation={true} 
+        showsUserLocation={true}
       >
-        <Marker 
-          coordinate={{ latitude: TD_ARENA_LAT, longitude: TD_ARENA_LNG }} 
-          title="TD Arena" 
+        <Marker
+          coordinate={{ latitude: TD_ARENA_LAT, longitude: TD_ARENA_LNG }}
+          title="TD Arena"
         />
         <Circle
           center={{ latitude: TD_ARENA_LAT, longitude: TD_ARENA_LNG }}
@@ -179,6 +209,11 @@ export default function App() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  centeredContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  centeredContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
   map: { flex: 1 },
 });

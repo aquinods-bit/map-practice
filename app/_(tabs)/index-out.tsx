@@ -1,11 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, Alert, Linking } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
-import * as Location from 'expo-location';
+import * as Location from "expo-location";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import MapView from "react-native-maps";
 
 export default function Index() {
   // 1. Define strictly typed state variables
-  const [location, setLocation] = useState<Location.LocationObject | null>(null);
+  const [location, setLocation] = useState<Location.LocationObject | null>(
+    null,
+  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // 2. Use an effect to prompt the user as soon as the component mounts
@@ -13,23 +22,28 @@ export default function Index() {
     (async () => {
       // Step A: Ask for foreground permission
       let { status } = await Location.requestForegroundPermissionsAsync();
-      
+
       // Step B: Handle the rejection case gracefully
-      if (status !== 'granted') {
-        setErrorMsg('Permission to access location was denied. Please enable it in settings.');
+      if (status !== "granted") {
+        setErrorMsg(
+          "Permission to access location was denied. Please enable it in settings.",
+        );
         Alert.alert(
           "Permission Denied",
           "Please allow location access in settings.",
-          [ {text: 'Cancel', style: 'cancel'},
-            {text: 'Go to Settings', onPress: () => Linking.openSettings()}
-          ]
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Go to Settings", onPress: () => Linking.openSettings() },
+          ],
         );
 
         return;
       }
 
       // Step C: Fetch the actual coordinates
-      let currentLocation = await Location.getCurrentPositionAsync({});
+      let currentLocation = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Highest,
+      });
       setLocation(currentLocation);
     })();
   }, []);
@@ -88,22 +102,22 @@ const styles = StyleSheet.create({
   },
   centeredContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
   },
   map: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   errorText: {
     fontSize: 16,
-    color: 'red',
-    textAlign: 'center',
+    color: "red",
+    textAlign: "center",
   },
   loadingText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#333',
+    color: "#333",
   },
 });
